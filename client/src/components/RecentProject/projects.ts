@@ -1,26 +1,10 @@
-import SubwayLogo from "@/assets/subway-logo.jpg"
-import IlabCICTLogo from "@/assets/ilabcict-logo.png"
 import ChioraLogo from "@/assets/chiora-logo.png"
 import LinewiseLogo from "@/assets/linewise-logo.png"
 import ResiteLogo from "@/assets/resite-logo.svg"
 
-import SmartSubway from "@/assets/smart-subway-mockup.png"
-import IlabCICT from "@/assets/ilabcict-mockup.png"
 import Chiora from "@/assets/chiora-mockup.png"
 import Linewise from "@/assets/linewise-mockup.png"
 import Resite from "@/assets/resite-mockup.png"
-
-import SmartSubwayOrderLine from "@/assets/smart-subway/pos-order-line.png"
-import SmartSubwayDashboard from "@/assets/smart-subway/admin-dashboard.png"
-import SmartSubwayOrderDetails from "@/assets/smart-subway/order-details.png"
-import SmartSubwayMenu from "@/assets/smart-subway/menu-management.png"
-import SmartSubwayTransactions from "@/assets/smart-subway/transactions.png"
-
-import IlabCICTDashboard from "@/assets/ilabcict/dashboard.png"
-import IlabCICTTickets from "@/assets/ilabcict/manage-ticket.png"
-import IlabCICTLaboratories from "@/assets/ilabcict/manage-laboratory.png"
-import IlabCICTWeeklyReports from "@/assets/ilabcict/weekly-reports.png"
-import IlabCICTRepairLogs from "@/assets/ilabcict/repair-logs.png"
 
 import ChioraHomeAndWorkout from "@/assets/chiora/home-and-workout.png"
 import ChioraProgressAndHistory from "@/assets/chiora/progress-and-history.png"
@@ -78,94 +62,16 @@ export type Project = {
     category: string;
     tags: string[];
     href: string;
-    badge?: string;
+    /** A small --text-3 line under the category on the project card. */
+    award?: string;
+    /** Shown as a large card at the top of Projects; the rest are compact rows. */
+    featured?: boolean;
     // Projects with details get their own page; the rest link to `href`.
     details?: ProjectDetails;
 };
 
 // Add new projects to the end of this list; they are displayed newest first.
 export const projects: Project[] = [
-    {
-        slug: "smart-subway", logo: SubwayLogo, title: "Smart Subway", year: 2025, image: SmartSubway,
-        category: "Food & Beverage", tags: ["POS System", "Dashboard", "Order Management"], href: "https://smart-subway-system.vercel.app/",
-        details: {
-            summary: "A point of sale and order management system for a Subway-style restaurant.",
-            links: [
-                { label: "Live site", href: "https://smart-subway-system.vercel.app/" },
-            ],
-            facts: [
-                { label: "TYPE", value: "Restaurant POS · Web app" },
-                { label: "TIMELINE", value: "Dec 2025 – Oct 2026" },
-                { label: "USERS", value: "Counter staff and store admins" },
-            ],
-            stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "shadcn/ui", "TanStack Query", "Node.js", "Express", "MongoDB", "Cloudinary"],
-            problem: [
-                "A busy fast-food counter has three jobs happening at once: staff taking orders, the kitchen working out what to make next, and the owner trying to understand how the day is going. When those live on paper slips and memory, orders get missed and nobody sees the numbers until closing.",
-            ],
-            overview: "Smart Subway puts the whole flow in one place. Staff build orders on a POS screen, every order moves through a shared Wait list, In kitchen and Served board, and admins get a dashboard of the day's sales, best sellers and peak hours.",
-            features: [
-                { title: "Fast order line", description: "Browse the menu by category, adjust quantities, pick Dine in or Take away, and pay by cash, card or scan." },
-                { title: "Order status board", description: "Every order moves from Wait list to In kitchen to Served, with the assigned staff and payment summary on each card." },
-                { title: "Sales dashboard", description: "Today's sales, orders, open orders and gross sales, plus best sellers, payment methods and peak hours." },
-                { title: "Menu management", description: "Add products with photos, set prices, and switch items on or off for what staff can sell today." },
-                { title: "Accounts and roles", description: "Separate staff and admin views, with accounts managed by the admin." },
-            ],
-            challenges: [
-                { title: "One order, two views", description: "Staff place orders from the POS while admins move them through the kitchen. Each change invalidates the shared queries, so both sides see the same order state without a manual refresh." },
-                { title: "Secure sign-in", description: "JWT access tokens with a refresh token kept in an httpOnly cookie, role-based routes for staff and admins, and a rate limiter on the login endpoint." },
-                { title: "Knowing what to cut", description: "I built inventory tracking, then removed it to keep the core order flow simple and solid. The POS and dashboard got better for it." },
-            ],
-            screenshots: [
-                { image: SmartSubwayOrderLine, caption: "Order line: the live order queue, the menu, and the current order with payment summary.", width: 2000, height: 1125 },
-                { image: SmartSubwayDashboard, caption: "Admin dashboard with today's sales, order status and sales overview.", width: 2000, height: 1125 },
-                { image: SmartSubwayOrderDetails, caption: "Order details sheet with items, payment summary and status controls.", width: 2000, height: 1125 },
-                { image: SmartSubwayMenu, caption: "Menu management with availability toggles.", width: 2000, height: 1125 },
-                { image: SmartSubwayTransactions, caption: "Transactions: the sales ledger with payment mix and receipt details.", width: 2000, height: 1125 },
-            ],
-        },
-    },
-    {
-        slug: "ilabcict", logo: IlabCICTLogo, title: "IlabCICT", year: 2026, image: IlabCICT,
-        category: "Laboratory Management", tags: ["Ticket Management", "Laboratory Monitoring", "Technical Support"], href: "https://i-lab-cict-web.vercel.app/",
-        details: {
-            summary: "Laboratory maintenance and technical support for BulSU CICT.",
-            isTeamProject: true,
-            links: [
-                { label: "Live site", href: "https://i-lab-cict-web.vercel.app/" },
-                { label: "GitHub", href: "https://github.com/concurrentilabcict/iLabCICT-Web" },
-            ],
-            facts: [
-                { label: "FOR", value: "Bulacan State University CICT" },
-                { label: "TIMELINE", value: "May – Oct 2026" },
-                { label: "USERS", value: "Faculty, technicians and admins" },
-            ],
-            stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "shadcn/ui", "TanStack Query", "WebSockets", "Recharts", "ZXing", "ExcelJS"],
-            problem: [
-                "The college runs several computer laboratories, and when a PC breaks the report has to reach a technician, the repair has to be tracked, and someone has to write it all up in a weekly report. Done by message and by hand, requests get lost, the same issue is reported twice, and there's no clear history of what was fixed.",
-            ],
-            overview: "iLabCICT gives each role its own workflow. Faculty report an issue with the room and computer already attached, technicians work through a live ticket board, and admins see the whole operation with users, labs, audit logs and reports.",
-            features: [
-                { title: "Issue reports with context", description: "Faculty pick the lab and computer, describe the problem and attach an image, or scan the computer's QR code to fill it in." },
-                { title: "Live ticket board", description: "Technicians are assigned tickets, filter by status, and move them from open to ongoing to resolved." },
-                { title: "Repair history", description: "Repair logs keep the ticket, notes, technician, computer, room and completion date in one record." },
-                { title: "Weekly reports", description: "Written maintenance summaries with total logs and a repair log breakdown, exported to PDF." },
-                { title: "Lab assets", description: "Computers and rooms with QR code export and Excel import and export." },
-                { title: "Troubleshooting assistant", description: "A chatbot that suggests troubleshooting steps for display, network and performance issues." },
-            ],
-            challenges: [
-                { title: "Keeping everyone in sync", description: "Tickets, rooms, notifications and audit logs update over WebSocket events, so a status change shows up for faculty, technicians and admins right away." },
-                { title: "Catching duplicate reports", description: "Before a ticket is submitted, it's compared against open tickets with token, fuzzy and phrase matching plus a vocabulary of common PC issues, and the reporter is warned about likely duplicates." },
-                { title: "Three roles, one system", description: "Faculty, technicians and admins each get their own pages and permissions while sharing the same tickets, rooms and computers underneath." },
-            ],
-            screenshots: [
-                { image: IlabCICTDashboard, caption: "Admin dashboard: open tickets, ongoing repairs, ticket trends and laboratory status.", width: 2000, height: 1250 },
-                { image: IlabCICTTickets, caption: "Ticket management with status, type and date filters.", width: 2000, height: 1250 },
-                { image: IlabCICTLaboratories, caption: "Laboratories by floor, with computers, active issues, custodian and assigned technician.", width: 2000, height: 1250 },
-                { image: IlabCICTWeeklyReports, caption: "Technician weekly and monthly reports.", width: 2000, height: 1250 },
-                { image: IlabCICTRepairLogs, caption: "Repair logs for every resolved ticket.", width: 2000, height: 1250 },
-            ],
-        },
-    },
     {
         slug: "chiora", logo: ChioraLogo, title: "Chiora", year: 2026, image: Chiora,
         category: "Health & Fitness", tags: ["Workout Tracking", "Progress Tracking", "Offline"], href: "https://chiora-web.vercel.app/",
@@ -204,9 +110,9 @@ export const projects: Project[] = [
         },
     },
     {
-        slug: "linewise", logo: LinewiseLogo, title: "Linewise", year: 2026, image: Linewise,
+        slug: "linewise", logo: LinewiseLogo, title: "Linewise", year: 2026, image: Linewise, featured: true,
         category: "Call Center QA", tags: ["Local AI", "Call Scoring", "Privacy Protection"], href: "https://linewise-hackathon.vercel.app/",
-        badge: "6th · Hackathon",
+        award: "6th place · AppBuildersPH Hackathon 2026",
         details: {
             summary: "Local-AI quality checks for call center calls.",
             isTeamProject: true,
@@ -291,7 +197,7 @@ export const projects: Project[] = [
         },
     },
     {
-        slug: "bridge", logo: BridgeLogo, title: "Bridge", year: 2026, image: Bridge,
+        slug: "bridge", logo: BridgeLogo, title: "Bridge", year: 2026, image: Bridge, featured: true,
         category: "Developer Tools", tags: ["Chrome Extension", "Desktop App", "Local Only"], href: "https://trybridge-landingpage.vercel.app/",
         details: {
             summary: "Lets the ChatGPT web chat edit a project on your computer, with you in charge.",
@@ -330,7 +236,8 @@ export const projects: Project[] = [
     },
 ];
 
-export const projectsNewestFirst = [...projects].reverse();
+// Newest year first; within a year, later-added projects come first. Array sort is stable.
+export const projectsNewestFirst = [...projects].reverse().sort((a, b) => b.year - a.year);
 
 export function getProjectPath(project: Project) {
     return `/projects/${project.slug}`;

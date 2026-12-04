@@ -1,183 +1,122 @@
-import HoverParticles from "./HoverParticles";
-import { Check } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { SplitText } from "gsap/SplitText";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import MyProfile from "@/assets/meme.webp";
-
-gsap.registerPlugin(SplitText);
+import Kbd from "@/components/ui/Kbd";
+import Reveal, { STAGGER_INTRO } from "@/components/ui/Reveal";
 
 const EMAIL = "patricksoriaga14@gmail.com";
+const COPIED_LETTERS = "Copied".split("");
+
+function isTypingTarget(target: EventTarget | null) {
+    return target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+}
 
 export default function HeroSection() {
-    const [showToast, setShowToast] = useState(false);
-    const toastTimer = useRef<number | null>(null);
-    const imageRef = useRef<HTMLImageElement | null>(null);
-    const headingRef = useRef<HTMLHeadingElement | null>(null);
-    const aboutRef = useRef<HTMLDivElement | null>(null);
-    const copyRef = useRef<HTMLDivElement | null>(null);
-
-    useLayoutEffect(() => {
-        let split: SplitText | null = null;
-
-        const ctx = gsap.context(() => {
-            if (headingRef.current) {
-                split = SplitText.create(headingRef.current, {
-                    type: "words",
-                });
-
-                gsap.fromTo(
-                    split.words,
-                    { yPercent: 200 },
-                    {
-                        yPercent: 0,
-                        duration: 1,
-                        stagger: 0.04,
-                        delay: 0.2,
-                        ease: "power3.out",
-                    }
-                );
-            }
-
-            if (imageRef.current) {
-                gsap.from(imageRef.current, {
-                    y: 20,
-                    opacity: 0,
-                    filter: "blur(5px)",
-                    duration: 0.6,
-                    delay: 1.1,
-                    ease: "power3.out",
-                    clearProps: "filter,transform,opacity",
-                });
-            }
-
-            if (aboutRef.current) {
-                gsap.from(aboutRef.current, {
-                    y: 20,
-                    opacity: 0,
-                    filter: "blur(5px)",
-                    duration: 0.6,
-                    delay: 1.25,
-                    ease: "power3.out",
-                    clearProps: "filter,transform,opacity",
-                });
-            }
-
-            if (copyRef.current) {
-                gsap.from(copyRef.current, {
-                    y: 20,
-                    opacity: 0,
-                    filter: "blur(5px)",
-                    duration: 0.6,
-                    delay: 1.4,
-                    ease: "power3.out",
-                    clearProps: "filter,transform,opacity",
-                });
-            }
-        });
-
-        return () => {
-            ctx.revert();
-            split?.revert();
-        };
-    }, []);
+    const [copied, setCopied] = useState(false);
+    // True while the C key is held, so the key cap presses like a real key.
+    const [keyDown, setKeyDown] = useState(false);
+    const copiedTimer = useRef<number | null>(null);
 
     const copyEmail = useCallback(async () => {
-        if (navigator.clipboard) {
-            await navigator.clipboard.writeText(EMAIL);
-        } else {
-            const textArea = document.createElement("textarea");
-            textArea.value = EMAIL;
-            textArea.style.position = "fixed";
-            textArea.style.opacity = "0";
-            document.body.appendChild(textArea);
-            textArea.select();
-            document.execCommand("copy");
-            document.body.removeChild(textArea);
+        try {
+            if (navigator.clipboard) {
+                await navigator.clipboard.writeText(EMAIL);
+            } else {
+                const textArea = document.createElement("textarea");
+                textArea.value = EMAIL;
+                textArea.style.position = "fixed";
+                textArea.style.opacity = "0";
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textArea);
+            }
+        } catch {
+            return;
         }
 
-        setShowToast(true);
+        setCopied(true);
 
-        if (toastTimer.current) {
-            window.clearTimeout(toastTimer.current);
+        if (copiedTimer.current) {
+            window.clearTimeout(copiedTimer.current);
         }
 
-        toastTimer.current = window.setTimeout(() => {
-            setShowToast(false);
+        copiedTimer.current = window.setTimeout(() => {
+            setCopied(false);
         }, 1800);
     }, []);
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key.toLowerCase() === "c" && !event.metaKey && !event.ctrlKey && !event.altKey) {
-                void copyEmail();
+            if (event.key.toLowerCase() === "c" && !event.metaKey && !event.ctrlKey && !event.altKey && !isTypingTarget(event.target)) {
+                setKeyDown(true);
+                if (!event.repeat) void copyEmail();
             }
         };
+        const handleKeyUp = (event: KeyboardEvent) => {
+            if (event.key.toLowerCase() === "c") setKeyDown(false);
+        };
+        const release = () => setKeyDown(false);
 
         window.addEventListener("keydown", handleKeyDown);
+        window.addEventListener("keyup", handleKeyUp);
+        window.addEventListener("blur", release);
 
         return () => {
             window.removeEventListener("keydown", handleKeyDown);
+            window.removeEventListener("keyup", handleKeyUp);
+            window.removeEventListener("blur", release);
 
-            if (toastTimer.current) {
-                window.clearTimeout(toastTimer.current);
+            if (copiedTimer.current) {
+                window.clearTimeout(copiedTimer.current);
             }
         };
     }, [copyEmail]);
 
     return (
-        <>
-            <section className="relative isolate h-auto w-full overflow-hidden pb-24 pt-32 sm:pb-28 lg:pb-32">
-                <HoverParticles />
+        <header className="flex flex-col">
+            <Reveal delay={0}>
+                <img src={MyProfile} alt="My Profile" width={48} height={48} className="size-12 rounded-avatar object-cover" />
+            </Reveal>
+            <Reveal delay={STAGGER_INTRO}>
+                <h1 className="mt-4 text-lg font-semibold text-text">John Patrick Soriaga</h1>
+            </Reveal>
 
-                <div className="relative z-10 mx-auto w-full max-w-[1120px] px-6 sm:px-8 md:px-10 lg:px-14 xl:px-16 2xl:px-10">
+            <Reveal delay={STAGGER_INTRO * 2} className="mt-3">
+                <p className="text-text-2">I design and build interfaces that make sense on the first try. Clear layouts, consistent patterns,
+                    and nothing on the screen that doesn’t need to be there.</p>
+            </Reveal>
 
-                    <div className="flex max-w-[500px] flex-col gap-y-10 lg:max-w-[540px]">
-                        <div className="flex w-fit flex-col gap-y-3">
-                            <img ref={imageRef} src={MyProfile} alt="My Profile" width={80} height={80} className="w-20 h-20 object-cover rounded-md" data-particle-safe-zone />
-                                    <h1 ref={headingRef} className="overflow-hidden text-2xl font-medium tracking-wide" data-particle-safe-zone>John Patrick Soriaga is a Web Developer.</h1>
-                        </div>
+            <Reveal delay={STAGGER_INTRO * 3} className="mt-4">
+                <p className="text-text-2">And I build everything behind it too, start to finish, so what looks simple on the surface
+                    stays simple for the people using it every day.</p>
+            </Reveal>
 
-                        <div data-particle-safe-zone>
-                            <div ref={aboutRef}>
-                                <span className="text-xs font-light secondary-text-color">ABOUT</span>
-                                <p className="text-justify tracking-wider pb-5">I’m a BSIT student at Bulacan State University who builds full-stack web applications. I’ve developed a restaurant POS
-                                    and order-management system with the MERN stack, and a laboratory-management platform with React, Django, and PostgreSQL.</p>
-
-                                <p className="text-justify tracking-wider pb-5">I enjoy creating responsive, user-friendly interfaces and the systems behind them. I’m currently looking for an internship
-                                     where I can contribute to real products and keep growing as a full-stack developer.</p>
-                            </div>
-
-                            <div ref={copyRef}>
-                                <span className="font-light hidden md:inline-flex items-center gap-2 text-sm tracking-wider text-[#767676]">
-                                    Press
-                                    <button
-                                        type="button"
-                                        aria-label="Copy email"
-                                        onClick={copyEmail}
-                                        className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border
-                                         border-black/10 bg-[#f2f2f2] px-1.5 text-xs font-medium text-[#1f1f1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(0,0,0,0.08)] transition duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:bg-[#e9e9e9]"
-                                    >
-                                        C
-                                    </button>
-                                    to copy my email
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </section>
-
-            <div
-                aria-live="polite"
-                className={`fixed bottom-15 left-1/2 z-50 inline-flex -translate-x-1/2 items-center gap-2 rounded-lg border border-black/10 bg-white px-3 py-2 text-xs font-medium uppercase tracking-[0.18em] text-[#1f1f1f] shadow-[0_10px_30px_rgba(0,0,0,0.12)] transition duration-200 ease-out ${
-                    showToast ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0 pointer-events-none"
-                }`}
-            >
-                <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                Copied email
-            </div>
-        </> 
+            {/* A keyboard shortcut only means something with a keyboard, so the hint is hidden on touch screens.
+                Holding C presses the key cap, and the line itself rolls over to "Copied", so no toast is needed. */}
+            <Reveal delay={STAGGER_INTRO * 4} className="mt-6 hidden [@media(hover:hover)]:block">
+                <p className="flex items-center gap-2 text-sm text-text-2">
+                    Press
+                    <button
+                        type="button"
+                        aria-label="Copy email"
+                        onClick={copyEmail}
+                        data-pressed={keyDown || undefined}
+                        className="key rounded-kbd"
+                    >
+                        <Kbd>C</Kbd>
+                    </button>
+                    {/* Both lines share one grid cell, so the swap never shifts the layout. */}
+                    <span className="swap" data-copied={copied || undefined}>
+                        <span className="swap-idle">to copy my email</span>
+                        <span className="swap-done text-text" aria-hidden="true">
+                            {COPIED_LETTERS.map((letter, index) => (
+                                <span key={index} style={{ "--i": index } as CSSProperties}>{letter}</span>
+                            ))}
+                        </span>
+                    </span>
+                    <span className="sr-only" aria-live="polite">{copied ? "Email copied" : ""}</span>
+                </p>
+            </Reveal>
+        </header>
     );
 }

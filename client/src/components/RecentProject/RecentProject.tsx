@@ -1,56 +1,33 @@
-import HackathonBanner from "./HackathonBanner";
+import Reveal, { STAGGER_ROW } from "@/components/ui/Reveal";
+import SectionLabel from "@/components/ui/SectionLabel";
+import ProjectRow from "./ProjectRow";
 import RecentProjectCard from "./RecentProjectCard";
 import { projectsNewestFirst } from "./projects";
 
-import { useLayoutEffect, useRef } from "react";
-import gsap from "gsap";
+const featuredProjects = projectsNewestFirst.filter((project) => project.featured);
+const otherProjects = projectsNewestFirst.filter((project) => !project.featured);
 
-let hasPlayedInitialProjectAnimation = false;
-
+/** §9-A Projects: two featured cards side by side from 640px, then compact rows, newest first. */
 export default function RecentProject() {
-    const projectCardRefs = useRef<Array<HTMLDivElement | null>>([]);
-
-    useLayoutEffect(() => {
-        const projectCards = projectCardRefs.current.filter((card) => card !== null);
-        const delay = hasPlayedInitialProjectAnimation ? 0.1 : 1.85;
-
-        const ctx = gsap.context(() => {
-            gsap.from(projectCards, {
-                y: 20,
-                opacity: 0,
-                filter: "blur(5px)",
-                duration: 0.5,
-                delay,
-                stagger: 0.08,
-                ease: "power3.out",
-                clearProps: "filter,transform,opacity",
-                onComplete: () => {
-                    hasPlayedInitialProjectAnimation = true;
-                },
-            });
-        });
-
-        return () => ctx.revert();
-    }, []);
-
     return (
-        <section className="relative isolate w-full overflow-hidden pt-10">
-            <div className="relative z-10 mx-auto w-full max-w-[1120px] px-6 sm:px-8 md:px-10 lg:px-14 xl:px-16 2xl:px-10">
-                <div className="mb-8 md:mb-10" ref={(element) => {
-                    projectCardRefs.current[0] = element;
-                }}>
-                    <HackathonBanner />
-                </div>
-                <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-5">
-                    {projectsNewestFirst.map((project, index) => (
-                        <div key={project.title} ref={(element) => {
-                            projectCardRefs.current[index + 1] = element;
-                        }}>
-                            <RecentProjectCard project={project} />
-                        </div>
-                    ))}
-                </div>
-            </div>
+        <section>
+            <Reveal><SectionLabel>Projects</SectionLabel></Reveal>
+
+            <ul className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2">
+                {featuredProjects.map((project, index) => (
+                    <Reveal as="li" key={project.slug} delay={index * STAGGER_ROW}>
+                        <RecentProjectCard project={project} />
+                    </Reveal>
+                ))}
+            </ul>
+
+            <ul className="mt-12 flex flex-col gap-2">
+                {otherProjects.map((project, index) => (
+                    <Reveal as="li" key={project.slug} delay={index * STAGGER_ROW}>
+                        <ProjectRow project={project} />
+                    </Reveal>
+                ))}
+            </ul>
         </section>
     );
 }
