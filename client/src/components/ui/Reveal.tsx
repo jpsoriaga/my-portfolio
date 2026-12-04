@@ -30,7 +30,8 @@ type RevealProps = {
 /**
  * Fades a block in from opacity 0, blur(8px), 16px down as it enters the viewport, once.
  * With reduced motion it is a 150ms opacity fade only. Transforms and filters don't affect layout,
- * so nothing shifts while it runs.
+ * so nothing shifts while it runs. It animates `transform` rather than motion's `y` so the whole
+ * reveal runs as a native (WAAPI) animation, keeping it smooth while the page is still loading.
  */
 export default function Reveal({ as = "div", delay = 0, className, children, ...rest }: RevealProps) {
     const reduceMotion = useReducedMotion();
@@ -39,8 +40,8 @@ export default function Reveal({ as = "div", delay = 0, className, children, ...
     return (
         <Element
             className={className}
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, filter: "blur(8px)", y: 16 }}
-            whileInView={reduceMotion ? { opacity: 1 } : { opacity: 1, filter: "blur(0px)", y: 0 }}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, filter: "blur(8px)", transform: "translateY(16px)" }}
+            whileInView={reduceMotion ? { opacity: 1 } : { opacity: 1, filter: "blur(0px)", transform: "translateY(0px)" }}
             viewport={{ once: true, amount: 0.15 }}
             transition={reduceMotion
                 ? { duration: DUR_REDUCED, ease: EASE_OUT }
